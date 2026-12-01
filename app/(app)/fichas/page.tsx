@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Duvidas from "@/components/Duvidas";
+import AjustesRapidos from "@/components/AjustesRapidos";
+import Instalar from "@/components/Instalar";
 import { STORAGE, linkExercicio, resumirPlano, type ItemFicha, type PlanoSalvo } from "@/lib/fichas";
-import { ler } from "@/lib/imagem";
+import { gravar, ler } from "@/lib/imagem";
+import { compartilhar } from "@/lib/compartilhar";
+import { historico, proximaFicha } from "@/lib/treino";
 
 function prescricao(i: ItemFicha): string {
   const partes: string[] = [];
@@ -19,8 +23,25 @@ function prescricao(i: ItemFicha): string {
 export default function Fichas() {
   const [plano, setPlano] = useState<PlanoSalvo | null | undefined>(undefined);
   const [aba, setAba] = useState(0);
+  const [hoje, setHoje] = useState(0);
+  const [anterior, setAnterior] = useState<PlanoSalvo | null>(null);
+  const [treinos, setTreinos] = useState(0);
 
-  useEffect(() => setPlano(ler<PlanoSalvo>(STORAGE.plano)), []);
+  useEffect(() => {
+    const p = ler<PlanoSalvo>(STORAGE.plano);
+    setPlano(p);
+    setAnterior(ler<PlanoSalvo>("personalise:plano-anterior"));
+    setTreinos(historico().length);
+    if (p) { const h = proximaFicha(p); setHoje(h); setAba(h); }
+  }, []);
+
+  function desfazer() {
+    if (!anterior) return;
+    gravar(STORAGE.plano, anterior);
+    try { localStorage.removeItem("personalise:plano-anterior"); } catch {}
+    setPlano(anterior);
+    setAnterior(null);
+  }
 
   if (plano === undefined) return <p className="muted">Carregando…</p>;
 
@@ -43,6 +64,12 @@ export default function Fichas() {
     <>
       <h1 className="titulo">{plano.nome ? <>Fichas de <span className="p">{plano.nome}</span></> : <>Sua <span className="p">ficha</span></>}</h1>
       {plano.resumo ? <p className="lead">{plano.resumo}</p> : null}
+
+      <Link href={`/treino?ficha=${hoje}`} className="hoje">
+        <span className="rot">{treinos ? `Treino de hoje · ${treinos} ${treinos === 1 ? "treino feito" : "treinos feitos"}` : "Treino de hoje"}</span>
+        <b>▶ Começar {plano.fichas[hoje]?.titulo}</b>
+        {plano.fichas[hoje]?.foco ? <small>{plano.fichas[hoje]?.foco}</small> : null}
+      </Link>
 
       {plano.divisao || plano.frequencia ? (
         <section className="card">
@@ -82,11 +109,22 @@ export default function Fichas() {
         </ol>
       </section>
 
+      {anterior ? (
+        <div className="destaque">A ficha foi ajustada. <button type="button" className="link" onClick={desfazer}>Desfazer e voltar à anterior</button></div>
+      ) : null}
+
+      <AjustesRapidos plano={plano} fichaAtual={aba} aoMudarPlano={(p) => { setPlano(p); setAnterior(ler<PlanoSalvo>("personalise:plano-anterior")); }} />
+
       <Duvidas
         titulo="Dúvidas sobre a ficha"
         contexto={`Fichas atuais do aluno:\n${resumirPlano(plano)}`}
         sugestoes={["Em que ordem faço os treinos na semana?", "Como sei se a carga está certa?", "Posso trocar um exercício?", "Quanto tempo de descanso entre séries?"]}
       />
+
+      <button type="button" className="btn whats" onClick={() => compartilhar(plano)}>
+        <span aria-hidden="true">💬</span> Compartilhar no WhatsApp
+      </button>
+      <Instalar />
 
       <div className="acoes">
         <Link className="btn ghost" href="/perfil">Montar de novo</Link>

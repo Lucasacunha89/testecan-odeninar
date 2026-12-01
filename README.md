@@ -12,6 +12,10 @@ App web (Next.js, deploy automático no Vercel a cada push na `main`).
 | `/exercicio/[slug]` e `/exercicio/livre?nome=` | Animação do movimento gerada por IA (boneco), vídeos do YouTube encontrados pela IA, passo a passo, erros comuns, dicas para o perfil e chat |
 | `/foto` | Foto(s) da ficha da academia → a IA transcreve, explica e responde dúvidas. Os exercícios ganham as mesmas páginas de execução. |
 | `/aparelhos` | Foto dos aparelhos → o que é, como ajustar e as melhores opções de exercício para o perfil |
+| `/treino` | Modo treino ao vivo: cronômetro de descanso (som e vibração), registro de carga e repetições por série, histórico e sugestão de carga na próxima vez (progressão dupla) |
+| `/compartilhar#…` | Abre uma ficha recebida pelo WhatsApp (a ficha vai comprimida dentro do link, nada fica em servidor) |
+
+Também: comandos rápidos que ajustam a ficha com IA ("só tenho 30 min", "aparelho ocupado", "estou com dor"…), com opção de treinar assim só hoje ou salvar na ficha, e desfazer; perguntas por voz e leitura das respostas em voz alta; app instalável no celular (PWA) com as telas funcionando sem internet.
 
 ## Configuração
 

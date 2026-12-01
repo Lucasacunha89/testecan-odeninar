@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { RegistrarSW } from "@/components/Instalar";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://testecan-odeninar.vercel.app"),
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
     description: "Tenha na palma da mão o seu personal!",
     images: ["/assets/personagem-poster.jpg"],
   },
+  appleWebApp: { capable: true, title: "Personalise", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-180.png" },
 };
 
 export const viewport: Viewport = { themeColor: "#07031a", width: "device-width", initialScale: 1 };
@@ -28,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="grid" /><div className="noise" />
         </div>
         {children}
+        <RegistrarSW />
       </body>
     </html>
   );

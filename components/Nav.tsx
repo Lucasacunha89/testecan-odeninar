@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ABAS = [
-  { href: "/fichas", rotulo: "Fichas", icone: "🏋️" },
+  { href: "/fichas", rotulo: "Fichas", icone: "📋" },
+  { href: "/treino", rotulo: "Treinar", icone: "⏱️" },
   { href: "/perfil", rotulo: "Perfil", icone: "👤" },
-  { href: "/foto", rotulo: "Foto da ficha", icone: "📸" },
+  { href: "/foto", rotulo: "Foto ficha", icone: "📸" },
   { href: "/aparelhos", rotulo: "Aparelhos", icone: "🔎" },
 ];
 
